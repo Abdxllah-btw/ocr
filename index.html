@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCR Engine — Searchable OCR PDF Reconstruction</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">📄</div>
+        <div>
+          <h1>OCR Engine</h1>
+          <p class="sub">Searchable OCR PDF Reconstruction &amp; Client-Side OCR</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="mode-select-group">
+          <label for="outputMode" class="mode-label">Output Mode:</label>
+          <select id="outputMode" class="mode-select" title="Choose PDF output mode">
+            <option value="searchable" selected>A. Searchable OCR PDF (Invisible Text Layer)</option>
+            <option value="enhanced">B. Enhanced OCR PDF (Cleaned Background + Text)</option>
+          </select>
+        </div>
+        <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="layout">
+      <!-- LEFT: Dropzone, Page list & Controls -->
+      <section class="panel left-panel">
+        <div id="dropZone" class="dropzone">
+          <div class="dz-inner">
+            <div class="dz-icon">📁</div>
+            <p><strong>Drop a PDF or image here</strong></p>
+            <p class="dz-hint">or click to browse · PDF, PNG, JPG, WEBP, TIFF, BMP</p>
+            <input id="fileInput" type="file" accept=".pdf,image/*" hidden />
+          </div>
+        </div>
+
+        <div id="docInfo" class="doc-info hidden">
+          <div class="doc-meta">
+            <span id="docName" class="doc-name">—</span>
+            <span id="docPageCount" class="doc-badge">— pages</span>
+          </div>
+        </div>
+
+        <div id="pageList" class="page-list hidden">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="panel-bottom">
+          <div id="statusBar" class="statusbar">
+            <span id="statusText">Ready</span>
+            <span id="statusDetail"></span>
+          </div>
+          <div class="actions">
+            <button id="ocrAllBtn" class="primary" disabled>Run OCR &amp; Build PDF</button>
+            <button id="downloadPdfBtn" class="success hidden" disabled>📥 Download Searchable PDF</button>
+            <button id="downloadTxtPdfBtn" class="success hidden" disabled>📄 Download Text PDF</button>
+            <button id="clearBtn" class="ghost" disabled>Clear All</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Preview & Text Inspection -->
+      <section class="panel right-panel">
+        <div class="preview-toolbar">
+          <div class="preview-nav">
+            <button id="prevPageBtn" class="icon-btn" disabled title="Previous page">◀</button>
+            <span id="pageIndicator" class="page-indicator">Page 0 of 0</span>
+            <button id="nextPageBtn" class="icon-btn" disabled title="Next page">▶</button>
+          </div>
+          <div class="view-toggles">
+            <button id="viewOriginalBtn" class="toggle-btn active">Original Scan</button>
+            <button id="viewOcrBtn" class="toggle-btn">OCR Text Layer</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="canvas"></canvas>
+          <div id="textOverlay" class="text-overlay"></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <p>No document loaded</p>
+            <p class="empty-hint">Drop a scanned PDF or image to generate a searchable OCR PDF</p>
+          </div>
+        </div>
+
+        <div class="text-wrap">
+          <div class="text-toolbar">
+            <span class="page-info" id="pageTitle">Page Text &amp; OCR Results</span>
+            <div class="text-actions">
+              <button id="copyBtn" class="ghost" disabled>Copy Text</button>
+              <button id="downloadTxtBtn" class="ghost" disabled>Download .txt</button>
+            </div>
+          </div>
+          <textarea id="output" class="output" placeholder="Recognized text for the current page will appear here…" readonly></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Progress Modal / Overlay -->
+  <div id="progressOverlay" class="progress-overlay hidden">
+    <div class="progress-card">
+      <div class="spinner"></div>
+      <p id="progressText">Processing document…</p>
+      <div class="progress-bar-wrap">
+        <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+      </div>
+      <p id="progressSub" class="progress-sub">Initializing OCR engine…</p>
+      <button id="cancelOcrBtn" class="ghost small hidden">Cancel</button>
+    </div>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
